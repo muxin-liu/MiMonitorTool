@@ -10,10 +10,12 @@
 #include <winrt/Microsoft.UI.Windowing.h>
 #include <winrt/Microsoft.UI.Xaml.Controls.h>
 #include <winrt/Microsoft.UI.Xaml.Controls.Primitives.h>
+#include <winrt/Microsoft.UI.Xaml.Shapes.h>
 
 #include "HdrMonitor.h"
 #include "PresetEngine.h"
 #include "TrayProtocol.h"
+#include "UiTheme.h"
 
 class SettingsWindow
 {
@@ -45,6 +47,13 @@ public:
     std::function<void()> OnCheckForUpdates;
 
 private:
+    struct TabItem
+    {
+        winrt::Microsoft::UI::Xaml::Controls::Primitives::ToggleButton button{ nullptr };
+        winrt::Microsoft::UI::Xaml::Controls::FontIcon icon{ nullptr };
+        winrt::Microsoft::UI::Xaml::Controls::TextBlock label{ nullptr };
+    };
+
     void BuildUi();
     winrt::Microsoft::UI::Xaml::Controls::StackPanel BuildConnectionTab();
     winrt::Microsoft::UI::Xaml::Controls::StackPanel BuildPresetsTab();
@@ -75,13 +84,29 @@ private:
     winrt::Microsoft::UI::Windowing::AppWindow m_appWindow{ nullptr };
     HWND m_hwnd{ nullptr };
     winrt::Microsoft::UI::Xaml::Controls::Grid m_root{ nullptr };
+    winrt::Microsoft::UI::Xaml::Controls::Border m_surface{ nullptr };
+    winrt::Microsoft::UI::Xaml::Controls::Border m_tabRail{ nullptr };
+    UiPalette m_palette{};
     bool m_xamlRootHooked{ false };
     bool m_relayoutPending{ false };
     double m_lastScale{ 0.0 };
 
     int m_activeTab{ 0 };
-    std::vector<winrt::Microsoft::UI::Xaml::Controls::Primitives::ToggleButton> m_tabButtons;
+    std::vector<TabItem> m_tabItems;
     std::vector<winrt::Microsoft::UI::Xaml::Controls::StackPanel> m_tabPanels;
+
+    // Themed registries
+    std::vector<winrt::Microsoft::UI::Xaml::Controls::Border> m_cards;
+    std::vector<winrt::Microsoft::UI::Xaml::Controls::Border> m_subCards;
+    std::vector<winrt::Microsoft::UI::Xaml::Shapes::Rectangle> m_dividers;
+    std::vector<winrt::Microsoft::UI::Xaml::Controls::TextBlock> m_primaryTexts;
+    std::vector<winrt::Microsoft::UI::Xaml::Controls::TextBlock> m_mutedTexts;
+    std::vector<winrt::Microsoft::UI::Xaml::Controls::ToggleSwitch> m_switches;
+    std::vector<winrt::Microsoft::UI::Xaml::Controls::Button> m_secondaryBtns;
+    std::vector<winrt::Microsoft::UI::Xaml::Controls::Button> m_softBtns;
+    std::vector<winrt::Microsoft::UI::Xaml::Controls::Button> m_primaryBtns;
+    std::vector<winrt::Microsoft::UI::Xaml::Controls::Button> m_dangerBtns;
+    std::vector<winrt::Microsoft::UI::Xaml::Controls::Button> m_ghostBtns;
 
     // Connection Tab
     winrt::Microsoft::UI::Xaml::Controls::ComboBox m_mode{ nullptr };
@@ -90,9 +115,15 @@ private:
     winrt::Microsoft::UI::Xaml::Controls::Button m_discoverLanBtn{ nullptr };
     winrt::Microsoft::UI::Xaml::Controls::StackPanel m_lanScanResultsPanel{ nullptr };
     winrt::Microsoft::UI::Xaml::Controls::StackPanel m_companionTokenSection{ nullptr };
+    winrt::Microsoft::UI::Xaml::Controls::Button m_reconnectBtn{ nullptr };
     winrt::Microsoft::UI::Xaml::Controls::StackPanel m_adbSection{ nullptr };
     winrt::Microsoft::UI::Xaml::Controls::StackPanel m_bleSection{ nullptr };
     winrt::Microsoft::UI::Xaml::Controls::Border m_installCard{ nullptr };
+    winrt::Microsoft::UI::Xaml::Controls::Button m_installToggleBtn{ nullptr };
+    winrt::Microsoft::UI::Xaml::Controls::TextBlock m_installToggleHint{ nullptr };
+    winrt::Microsoft::UI::Xaml::Controls::FontIcon m_installChevron{ nullptr };
+    winrt::Microsoft::UI::Xaml::Controls::StackPanel m_installBody{ nullptr };
+    bool m_installExpanded{ false };
     winrt::Microsoft::UI::Xaml::Controls::TextBox m_installIpField{ nullptr };
     winrt::Microsoft::UI::Xaml::Controls::Button m_installScanBtn{ nullptr };
     winrt::Microsoft::UI::Xaml::Controls::Button m_installCompanionBtn{ nullptr };
@@ -104,6 +135,7 @@ private:
     winrt::Microsoft::UI::Xaml::Controls::PasswordBox m_tokenField{ nullptr };
     winrt::Microsoft::UI::Xaml::Controls::TextBlock m_bleDetail{ nullptr };
     winrt::Microsoft::UI::Xaml::Controls::InfoBar m_errorInfo{ nullptr };
+    winrt::Microsoft::UI::Xaml::Controls::Button m_closeConnBtn{ nullptr };
     winrt::Microsoft::UI::Xaml::Controls::Button m_saveConnBtn{ nullptr };
     std::wstring m_lastInstallStatus;
 
@@ -117,6 +149,7 @@ private:
     TrayProtocol::Snapshot m_lastSnapshot{};
 
     winrt::Microsoft::UI::Xaml::Controls::ListView m_presetList{ nullptr };
+    winrt::Microsoft::UI::Xaml::Controls::TextBlock m_editorTitle{ nullptr };
     winrt::Microsoft::UI::Xaml::Controls::TextBox m_presetNameBox{ nullptr };
     winrt::Microsoft::UI::Xaml::Controls::CheckBox m_showQuickCheck{ nullptr };
     winrt::Microsoft::UI::Xaml::Controls::ComboBox m_hkModCombo{ nullptr };
@@ -207,6 +240,7 @@ private:
     winrt::Microsoft::UI::Xaml::Controls::TextBlock m_versionText{ nullptr };
     winrt::Microsoft::UI::Xaml::Controls::Button m_checkUpdateBtn{ nullptr };
     winrt::Microsoft::UI::Xaml::Controls::Button m_downloadUpdateBtn{ nullptr };
+    winrt::Microsoft::UI::Xaml::Controls::Button m_openLogsBtn{ nullptr };
     winrt::Microsoft::UI::Xaml::Controls::TextBlock m_updateStatusText{ nullptr };
     bool m_syncingSystem{ false };
 };

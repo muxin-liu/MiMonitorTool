@@ -9,6 +9,8 @@
 #include <winrt/Microsoft.UI.Windowing.h>
 #include <winrt/Microsoft.UI.Xaml.Controls.h>
 
+#include "UiTheme.h"
+
 class OverlayHud
 {
 public:
@@ -27,6 +29,8 @@ private:
     static LRESULT CALLBACK FrameProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam,
         UINT_PTR subclassId, DWORD_PTR refData);
     void PositionAndReveal(int widthDip, int heightDip);
+    void UpdateBarFill();
+    void ApplyTheme();
     void ScheduleDisplayRelayout();
 
     winrt::Microsoft::UI::Xaml::Window m_window{ nullptr };
@@ -35,14 +39,26 @@ private:
     winrt::Microsoft::UI::Composition::SystemBackdrops::DesktopAcrylicController m_backdrop{ nullptr };
     winrt::Microsoft::UI::Composition::SystemBackdrops::SystemBackdropConfiguration m_backdropConfig{ nullptr };
 
+    winrt::Microsoft::UI::Xaml::Controls::Border m_card{ nullptr };
+    winrt::Microsoft::UI::Xaml::Controls::StackPanel m_volumePanel{ nullptr };
     winrt::Microsoft::UI::Xaml::Controls::TextBlock m_title{ nullptr };
-    winrt::Microsoft::UI::Xaml::Controls::Grid m_volumeRow{ nullptr };
     winrt::Microsoft::UI::Xaml::Controls::FontIcon m_icon{ nullptr };
-    winrt::Microsoft::UI::Xaml::Controls::Slider m_slider{ nullptr };
+    winrt::Microsoft::UI::Xaml::Controls::Border m_barTrack{ nullptr };
+    winrt::Microsoft::UI::Xaml::Controls::Border m_barFill{ nullptr };
     winrt::Microsoft::UI::Xaml::Controls::TextBlock m_value{ nullptr };
+
+    winrt::Microsoft::UI::Xaml::Controls::Grid m_actionPanel{ nullptr };
+    winrt::Microsoft::UI::Xaml::Controls::Border m_actionBadge{ nullptr };
+    winrt::Microsoft::UI::Xaml::Controls::FontIcon m_actionIcon{ nullptr };
+    winrt::Microsoft::UI::Xaml::Controls::TextBlock m_actionTitle{ nullptr };
     winrt::Microsoft::UI::Xaml::Controls::TextBlock m_subtitle{ nullptr };
+
+    UiPalette m_palette{};
+    double m_ratio{ 0.0 };
+    bool m_muted{ false };
+
     winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer m_hideTimer{ nullptr };
-    int m_lastWidthDip{ 308 };
-    int m_lastHeightDip{ 78 };
+    int m_lastWidthDip{ 316 };
+    int m_lastHeightDip{ 76 };
     bool m_relayoutPending{ false };
 };

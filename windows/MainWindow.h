@@ -1,7 +1,9 @@
 #pragma once
 
+#include <array>
 #include <chrono>
 #include <functional>
+#include <map>
 #include <optional>
 #include <string>
 #include <vector>
@@ -49,22 +51,28 @@ public:
     std::function<void()> OnExit;
 
 private:
-    struct SourceCard
+    struct TabItem
     {
-        int id{ 0 };
         winrt::Microsoft::UI::Xaml::Controls::Primitives::ToggleButton button{ nullptr };
+        winrt::Microsoft::UI::Xaml::Controls::FontIcon icon{ nullptr };
+        winrt::Microsoft::UI::Xaml::Controls::TextBlock label{ nullptr };
     };
 
     struct OptionButton
     {
         int value{ 0 };
         winrt::Microsoft::UI::Xaml::Controls::Primitives::ToggleButton button{ nullptr };
+        bool isColorDot{ false };
     };
 
     struct PresetCard
     {
         std::string id;
         winrt::Microsoft::UI::Xaml::Controls::Primitives::ToggleButton button{ nullptr };
+        winrt::Microsoft::UI::Xaml::Controls::Border iconBox{ nullptr };
+        winrt::Microsoft::UI::Xaml::Controls::FontIcon icon{ nullptr };
+        winrt::Microsoft::UI::Xaml::Controls::TextBlock nameText{ nullptr };
+        winrt::Microsoft::UI::Xaml::Controls::TextBlock hotkeyText{ nullptr };
     };
 
     struct SliderControl
@@ -80,8 +88,8 @@ private:
     winrt::Microsoft::UI::Xaml::Controls::StackPanel BuildPictureTab();
     winrt::Microsoft::UI::Xaml::Controls::StackPanel BuildGameTab();
     winrt::Microsoft::UI::Xaml::Controls::StackPanel BuildLightRemoteTab();
-    winrt::Microsoft::UI::Xaml::Controls::Grid BuildBacklightRow();
-    winrt::Microsoft::UI::Xaml::Controls::Grid BuildVolumeRow();
+    winrt::Microsoft::UI::Xaml::Controls::Border BuildBacklightCapsule();
+    winrt::Microsoft::UI::Xaml::Controls::Border BuildVolumeCapsule();
     winrt::Microsoft::UI::Xaml::Controls::Grid BuildFineSliderRow(
         std::wstring const& label, std::string const& key, int minVal, int maxVal, int defaultVal);
     winrt::Microsoft::UI::Xaml::Controls::Grid BuildOptionRow(
@@ -94,6 +102,9 @@ private:
     void WireSliders();
     void CreateCommitTimers();
     void ApplyPalette();
+    void RefreshOptionButtonStyles();
+    void RefreshPresetCardStyles();
+    void UpdateCapsuleVisual(bool volume);
     void UpdateStatusRow();
     void UpdateQuickControls();
     void UpdatePictureControls();
@@ -139,6 +150,7 @@ private:
     UiPalette m_palette{};
     int m_activeTab{ 0 };
     bool m_syncingControls{ false };
+    bool m_fineExpanded{ false };
 
     winrt::Microsoft::UI::Xaml::Controls::Grid m_root{ nullptr };
     winrt::Microsoft::UI::Xaml::Controls::Border m_panelRoot{ nullptr };
@@ -147,25 +159,49 @@ private:
     winrt::Microsoft::UI::Xaml::Controls::StackPanel m_contentHost{ nullptr };
     winrt::Microsoft::UI::Xaml::Controls::StackPanel m_footerWrap{ nullptr };
     winrt::Microsoft::UI::Xaml::Controls::Border m_footerSurface{ nullptr };
+
+    winrt::Microsoft::UI::Xaml::Controls::Border m_statusDotRing{ nullptr };
     winrt::Microsoft::UI::Xaml::Shapes::Ellipse m_statusDot{ nullptr };
     winrt::Microsoft::UI::Xaml::Controls::TextBlock m_statusText{ nullptr };
+    winrt::Microsoft::UI::Xaml::Controls::TextBlock m_statusMeta{ nullptr };
     winrt::Microsoft::UI::Xaml::Controls::Border m_hdrBadge{ nullptr };
     winrt::Microsoft::UI::Xaml::Controls::TextBlock m_hdrBadgeText{ nullptr };
     winrt::Microsoft::UI::Xaml::Controls::Button m_configureButton{ nullptr };
-    winrt::Microsoft::UI::Xaml::Controls::Border m_updateBanner{ nullptr };
-    winrt::Microsoft::UI::Xaml::Controls::TextBlock m_updateBannerText{ nullptr };
 
-    std::vector<winrt::Microsoft::UI::Xaml::Controls::Primitives::ToggleButton> m_tabButtons;
+    winrt::Microsoft::UI::Xaml::Controls::Border m_updateBanner{ nullptr };
+    winrt::Microsoft::UI::Xaml::Controls::FontIcon m_updateBannerIcon{ nullptr };
+    winrt::Microsoft::UI::Xaml::Controls::TextBlock m_updateBannerText{ nullptr };
+    winrt::Microsoft::UI::Xaml::Controls::Button m_updateDownloadBtn{ nullptr };
+    winrt::Microsoft::UI::Xaml::Controls::Button m_updateIgnoreBtn{ nullptr };
+
+    winrt::Microsoft::UI::Xaml::Controls::Border m_tabRail{ nullptr };
+    std::vector<TabItem> m_tabItems;
     std::vector<winrt::Microsoft::UI::Xaml::Controls::StackPanel> m_tabPanels;
+
+    // Footer buttons
+    winrt::Microsoft::UI::Xaml::Controls::Button m_footerSettingsBtn{ nullptr };
+    winrt::Microsoft::UI::Xaml::Controls::Button m_footerRefreshBtn{ nullptr };
+    winrt::Microsoft::UI::Xaml::Controls::Button m_footerExitBtn{ nullptr };
 
     // Quick Tab
     winrt::Microsoft::UI::Xaml::Controls::Grid m_presetGrid{ nullptr };
     winrt::Microsoft::UI::Xaml::Controls::Button m_restoreBaselineBtn{ nullptr };
+    winrt::Microsoft::UI::Xaml::Controls::Button m_savePresetBtn{ nullptr };
+    winrt::Microsoft::UI::Xaml::Controls::Button m_managePresetBtn{ nullptr };
     std::vector<PresetCard> m_presetCards;
+
+    // HyperOS 42px 粗胶囊一体滑条
+    winrt::Microsoft::UI::Xaml::Controls::Border m_backlightCapsule{ nullptr };
+    winrt::Microsoft::UI::Xaml::Controls::Border m_backlightFill{ nullptr };
     winrt::Microsoft::UI::Xaml::Controls::Slider m_backlightSlider{ nullptr };
+    winrt::Microsoft::UI::Xaml::Controls::TextBlock m_backlightLabel{ nullptr };
     winrt::Microsoft::UI::Xaml::Controls::TextBlock m_backlightValue{ nullptr };
     winrt::Microsoft::UI::Xaml::Controls::FontIcon m_backlightIcon{ nullptr };
+
+    winrt::Microsoft::UI::Xaml::Controls::Border m_volumeCapsule{ nullptr };
+    winrt::Microsoft::UI::Xaml::Controls::Border m_volumeFill{ nullptr };
     winrt::Microsoft::UI::Xaml::Controls::Slider m_volumeSlider{ nullptr };
+    winrt::Microsoft::UI::Xaml::Controls::TextBlock m_volumeLabel{ nullptr };
     winrt::Microsoft::UI::Xaml::Controls::TextBlock m_volumeValue{ nullptr };
     winrt::Microsoft::UI::Xaml::Controls::FontIcon m_volumeIcon{ nullptr };
     winrt::Microsoft::UI::Xaml::Controls::Button m_muteButton{ nullptr };
@@ -178,15 +214,22 @@ private:
     winrt::Microsoft::UI::Xaml::Controls::ComboBox m_gamutCombo{ nullptr };
     winrt::Microsoft::UI::Xaml::Controls::ComboBox m_responseCombo{ nullptr };
     winrt::Microsoft::UI::Xaml::Controls::ComboBox m_memcCombo{ nullptr };
-    winrt::Microsoft::UI::Xaml::Controls::StackPanel m_hdrToneSection{ nullptr };
+    winrt::Microsoft::UI::Xaml::Controls::Border m_hdrToneRow{ nullptr };
     winrt::Microsoft::UI::Xaml::Controls::ComboBox m_hdrToneCombo{ nullptr };
     winrt::Microsoft::UI::Xaml::Controls::ToggleSwitch m_lightSensorSwitch{ nullptr };
     winrt::Microsoft::UI::Xaml::Controls::ToggleSwitch m_dynDefSwitch{ nullptr };
+    winrt::Microsoft::UI::Xaml::Controls::Border m_dynDefDivider{ nullptr };
+    winrt::Microsoft::UI::Xaml::Controls::Grid m_dynDefRow{ nullptr };
+    winrt::Microsoft::UI::Xaml::Controls::Button m_fineHeaderBtn{ nullptr };
+    winrt::Microsoft::UI::Xaml::Controls::TextBlock m_fineHintText{ nullptr };
+    winrt::Microsoft::UI::Xaml::Controls::FontIcon m_fineChevron{ nullptr };
+    winrt::Microsoft::UI::Xaml::Controls::StackPanel m_fineBody{ nullptr };
     std::vector<SliderControl> m_fineSliders;
     winrt::Microsoft::UI::Xaml::Controls::StackPanel m_rgbGainsSection{ nullptr };
     winrt::Microsoft::UI::Xaml::Controls::Slider m_redGainSlider{ nullptr };
     winrt::Microsoft::UI::Xaml::Controls::Slider m_greenGainSlider{ nullptr };
     winrt::Microsoft::UI::Xaml::Controls::Slider m_blueGainSlider{ nullptr };
+    winrt::Microsoft::UI::Xaml::Controls::Button m_resetPicBtn{ nullptr };
 
     // Game Tab
     winrt::Microsoft::UI::Xaml::Controls::ToggleSwitch m_mode320Switch{ nullptr };
@@ -217,11 +260,16 @@ private:
     std::vector<OptionButton> m_backLightColorButtons;
     std::vector<OptionButton> m_sourceButtons;
     std::vector<OptionButton> m_soundOutputButtons;
+    winrt::Microsoft::UI::Xaml::Controls::Button m_openRemoteBtn{ nullptr };
 
+    // Tracked themed elements for seamless runtime Light/Dark switching
+    std::vector<winrt::Microsoft::UI::Xaml::Controls::Border> m_cards;
     std::vector<winrt::Microsoft::UI::Xaml::Shapes::Rectangle> m_dividers;
     std::vector<winrt::Microsoft::UI::Xaml::Controls::TextBlock> m_secondaryTexts;
+    std::vector<winrt::Microsoft::UI::Xaml::Controls::TextBlock> m_mutedTexts;
     std::vector<winrt::Microsoft::UI::Xaml::Controls::TextBlock> m_primaryTexts;
     std::vector<winrt::Microsoft::UI::Xaml::Controls::FontIcon> m_secondaryIcons;
+    std::vector<winrt::Microsoft::UI::Xaml::Controls::ToggleSwitch> m_switches;
 
     winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer m_volumeCommitTimer{ nullptr };
     winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer m_backlightCommitTimer{ nullptr };
