@@ -7,12 +7,14 @@ on:
     paths:
       - 'windows/**'
       - 'Assets/**'
+      - 'android/**'
       - '.github/workflows/build-windows.yml'
       - 'LICENSE'
   pull_request:
     paths:
       - 'windows/**'
       - 'Assets/**'
+      - 'android/**'
       - '.github/workflows/build-windows.yml'
   workflow_dispatch:
 
@@ -24,7 +26,51 @@ concurrency:
   cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
 
 jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository (SHA-256 compatible)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          AUTH=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $AUTH" clone --depth 1 --branch "${GITHUB_REF_NAME}" "https://github.com/${GITHUB_REPOSITORY}.git" .
+          git checkout "${GITHUB_SHA}"
+
+      - name: Setup JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install Android SDK 34 build-tools
+        run: |
+          SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          export ANDROID_HOME="$SDK"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          SDKMAN="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          if [[ ! -x "$SDKMAN" ]]; then
+            SDKMAN="$(find "$SDK/cmdline-tools" -name sdkmanager -type f 2>/dev/null | head -n 1)"
+          fi
+          yes | "$SDKMAN" --licenses >/dev/null 2>&1 || true
+          "$SDKMAN" "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Build and sign GProControlBLE APK
+        run: |
+          chmod +x android/build-apk.sh
+          ./android/build-apk.sh
+
+      - name: Upload Android companion APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: companion-apk
+          path: android/build/GProControlBLE.apk
+          if-no-files-found: error
+          retention-days: 7
+
   build:
+    needs: [build-android]
     runs-on: windows-2022
     timeout-minutes: 30
     steps:
@@ -50,6 +96,34 @@ jobs:
       - name: Build GProControl (WinUI 3, Release x64)
         shell: pwsh
         run: ./windows/build.ps1 -Configuration Release -Platform x64
+
+      - name: Download built companion APK for bundling
+        uses: actions/download-artifact@v4
+        with:
+          name: companion-apk
+          path: android/build
+
+      - name: Stage companion APK into Windows Assets
+        shell: pwsh
+        run: |
+          $apk = Join-Path 'android/build' 'GProControlBLE.apk'
+          if (-not (Test-Path -LiteralPath $apk)) { throw 'Companion APK artifact not found' }
+          New-Item -ItemType Directory -Path 'windows/build/Release/Assets' -Force | Out-Null
+          Copy-Item -LiteralPath $apk -Destination 'windows/build/Release/Assets/GProControlBLE.apk' -Force
+
+      - name: Bundle official Android ADB into Windows Assets
+        shell: pwsh
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP 'platform-tools-windows.zip'
+          $dir = Join-Path $env:RUNNER_TEMP 'platform-tools-win'
+          Invoke-WebRequest -Uri 'https://dl.google.com/android/repository/platform-tools-latest-windows.zip' -OutFile $zip -UseBasicParsing
+          Expand-Archive -LiteralPath $zip -DestinationPath $dir -Force
+          $pt = Join-Path $dir 'platform-tools'
+          foreach ($f in @('adb.exe', 'AdbWinApi.dll', 'AdbWinUsbApi.dll')) {
+            $src = Join-Path $pt $f
+            if (-not (Test-Path -LiteralPath $src)) { throw "Missing $f in platform-tools" }
+            Copy-Item -LiteralPath $src -Destination (Join-Path 'windows/build/Release/Assets' $f) -Force
+          }
 
       - name: Package portable ZIP and Inno Setup installer
         shell: pwsh

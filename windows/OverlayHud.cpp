@@ -125,8 +125,10 @@ OverlayHud::OverlayHud()
 
     m_subtitle = TextBlock();
     m_subtitle.FontFamily(Ui::BodyFont());
-    m_subtitle.FontSize(13.5);
+    m_subtitle.FontSize(13);
     m_subtitle.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());
+    m_subtitle.TextWrapping(TextWrapping::Wrap);
+    m_subtitle.MaxLines(2);
     m_subtitle.TextTrimming(TextTrimming::CharacterEllipsis);
     actionTexts.Children().Append(m_subtitle);
 
@@ -292,5 +294,5 @@ void OverlayHud::ShowAction(std::wstring const& title, std::wstring const& subti
     m_actionTitle.Text(hstring(title));
     m_subtitle.Text(hstring(subtitle));
     m_subtitle.Visibility(subtitle.empty() ? Visibility::Collapsed : Visibility::Visible);
-    PositionAndReveal(324, 70);
+    PositionAndReveal(376, 82);
 }

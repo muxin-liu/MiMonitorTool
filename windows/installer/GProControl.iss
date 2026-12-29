@@ -1,4 +1,4 @@
-#ifndef AppVersion
+﻿#ifndef AppVersion
   #define AppVersion "1.1.0"
 #endif
 #ifndef SourceDir
@@ -31,12 +31,13 @@ SolidCompression=yes
 WizardStyle=modern
 CloseApplications=yes
 RestartApplications=no
+ShowLanguageDialog=no
 
 [Languages]
-Name: "english"; MessagesFile: "compiler:Default.isl"
+Name: "chinesesimplified"; MessagesFile: "ChineseSimplified.isl"
 
 [Tasks]
-Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
+Name: "desktopicon"; Description: "创建桌面快捷方式"; GroupDescription: "附加任务："; Flags: unchecked
 
 [Files]
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -46,7 +47,7 @@ Name: "{autoprograms}\GProControl"; Filename: "{app}\GProControl.exe"
 Name: "{autodesktop}\GProControl"; Filename: "{app}\GProControl.exe"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\GProControl.exe"; Description: "Launch GProControl"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\GProControl.exe"; Description: "安装完成后立即启动 GProControl"; Flags: nowait postinstall skipifsilent
 
 [Code]
 procedure StopBundledAdb;
